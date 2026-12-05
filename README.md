@@ -52,4 +52,8 @@ The app initializes the tables on first use. When using PostgreSQL, the configur
 
 Create monthly and yearly recurring prices in Stripe and enable the customer portal. Register `/api/billing/webhook` for `customer.subscription.created`, `customer.subscription.updated`, and `customer.subscription.deleted`. Stripe confirms the Pro entitlement through those events. Pro removes VibeBoard branding from the status page.
 
+### Share accounts and Pro with CodeAura
+
+Set `CODEAURA_ORIGIN` to the deployed CodeAura origin and set the same randomly generated `CODEAURA_SERVICE_SECRET` in both apps. Use PostgreSQL for the shared account, quota, and review records on hosted instances. CodeAura uses the existing Better Auth account and Stripe entitlement. It sends users to VibeBoard to open Checkout or manage their subscription.
+
 The project ships under the [MIT License](LICENSE).
