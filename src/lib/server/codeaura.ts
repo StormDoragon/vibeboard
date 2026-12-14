@@ -38,12 +38,13 @@ export function codeAuraAuthorizationPath(state: string | undefined, challenge: 
 async function consume(subject: string, period: number, amount: number, limit: number) {
   const rows = await query(`
     INSERT INTO codeaura_usage (subject, period, amount)
-    SELECT $1, $2, $3 WHERE $3 <= $4
+    SELECT $1, CAST($2 AS bigint), CAST($3 AS bigint)
+    WHERE CAST($3 AS bigint) <= CAST($4 AS bigint)
     ON CONFLICT (subject) DO UPDATE SET
       period = excluded.period,
       amount = CASE WHEN codeaura_usage.period = excluded.period THEN codeaura_usage.amount + excluded.amount ELSE excluded.amount END
     WHERE codeaura_usage.period < excluded.period OR (codeaura_usage.period = excluded.period
-      AND codeaura_usage.amount + excluded.amount <= $4)
+      AND codeaura_usage.amount + excluded.amount <= CAST($4 AS bigint))
     RETURNING amount
   `, [subject, period, amount, limit]);
   return rows.length > 0;
@@ -52,8 +53,8 @@ async function consume(subject: string, period: number, amount: number, limit: n
 async function release(subject: string, period: number, amount: number) {
   await query(`
     UPDATE codeaura_usage
-    SET amount = CASE WHEN amount > $3 THEN amount - $3 ELSE 0 END
-    WHERE subject = $1 AND period = $2
+    SET amount = CASE WHEN amount > CAST($3 AS bigint) THEN amount - CAST($3 AS bigint) ELSE 0 END
+    WHERE subject = $1 AND period = CAST($2 AS bigint)
   `, [subject, period, amount]);
 }
 
