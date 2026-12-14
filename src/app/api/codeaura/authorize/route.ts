@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { getAuth, getUser } from "@/lib/server/auth";
-import { codeAuraGrantLifetime, codeAuraOrigin, codeAuraToken, digestCodeAuraToken } from "@/lib/server/codeaura";
+import { codeAuraGrantLifetime, codeAuraOrigin, codeAuraServiceSecret, codeAuraToken, digestCodeAuraToken } from "@/lib/server/codeaura";
 import { query } from "@/lib/server/database";
 
 const headers = { "cache-control": "private, no-store", "referrer-policy": "no-referrer" };
@@ -8,7 +8,7 @@ const headers = { "cache-control": "private, no-store", "referrer-policy": "no-r
 export async function GET(request: Request) {
   const origin = codeAuraOrigin();
   const accountOrigin = URL.parse(process.env.BETTER_AUTH_URL || request.url);
-  if (!origin || !accountOrigin || !process.env.CODEAURA_SERVICE_SECRET) return new Response("CodeAura accounts are unavailable.", { status: 503, headers });
+  if (!origin || !accountOrigin || !codeAuraServiceSecret()) return new Response("CodeAura accounts are unavailable.", { status: 503, headers });
   const params = new URL(request.url).searchParams;
   const state = params.get("state") ?? "";
   const challenge = params.get("challenge") ?? "";

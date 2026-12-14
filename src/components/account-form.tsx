@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Github, Mail } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { codeAuraAccountErrorPath } from "@/lib/codeaura-return";
 import { VibeMark } from "./ui";
 
 type AuthMode = "signin" | "signup" | "magic";
@@ -50,7 +51,7 @@ export function AccountForm({ providers, failed, callback }: {
   function submit(event: FormEvent) {
     event.preventDefault();
     const callbackURL = callback;
-    if (mode === "magic") void request("sign-in/magic-link", { email, callbackURL, errorCallbackURL: "/account?error=magic" });
+    if (mode === "magic") void request("sign-in/magic-link", { email, callbackURL, errorCallbackURL: codeAuraAccountErrorPath("magic", callback) });
     else if (mode === "signup") void request("sign-up/email", { email, name: name.trim(), password, callbackURL });
     else void request("sign-in/email", { email, password, callbackURL });
   }
@@ -89,9 +90,9 @@ export function AccountForm({ providers, failed, callback }: {
             {(providers.magicLink || providers.github || providers.google) && <div className="account-providers">
               {providers.magicLink && mode !== "magic" && <button type="button" className="button secondary" disabled={!ready || busy} onClick={() => choose("magic")}><Mail size={17} /> Use a sign-in link</button>}
               {providers.google && <button type="button" className="button secondary" disabled={!ready || busy}
-                onClick={() => void request("sign-in/social", { provider: "google", callbackURL: callback, errorCallbackURL: "/account?error=google" })}>Continue with Google</button>}
+                onClick={() => void request("sign-in/social", { provider: "google", callbackURL: callback, errorCallbackURL: codeAuraAccountErrorPath("google", callback) })}>Continue with Google</button>}
               {providers.github && <button type="button" className="button secondary" disabled={!ready || busy}
-                onClick={() => void request("sign-in/social", { provider: "github", callbackURL: callback, errorCallbackURL: "/account?error=github" })}><Github size={17} /> Continue with GitHub</button>}
+                onClick={() => void request("sign-in/social", { provider: "github", callbackURL: callback, errorCallbackURL: codeAuraAccountErrorPath("github", callback) })}><Github size={17} /> Continue with GitHub</button>}
             </div>}
             <div className="account-switch">
               {mode === "signin" && <span>New to VibeBoard?</span>}

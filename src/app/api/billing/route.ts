@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return Response.json({ error: "Invalid origin." }, { status: 403 });
   const user = await getUser(request.headers);
   if (!user) return Response.json({ error: "Sign in to manage your plan." }, { status: 401 });
-  if (!billingConfigured()) return Response.json({ error: "Stripe billing is unavailable." }, { status: 503 });
+  if (!billingConfigured()) return Response.json({ error: "Stripe test mode is unavailable." }, { status: 503 });
 
   const action = z.object({ action: z.enum(["portal", "monthly", "yearly"]) })
     .safeParse(await request.json().catch(() => null));

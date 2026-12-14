@@ -69,7 +69,12 @@ export async function POST(request: Request) {
   }
   if (data.action === "read") {
     const [row] = await query<{ report: string }>("SELECT report FROM codeaura_reports WHERE user_id = $1 AND report_id = $2", [userId, data.id]);
-    return row ? reply({ report: JSON.parse(row.report) }) : reply({ error: "This saved report isn’t available." }, 404);
+    if (!row) return reply({ error: "This saved report isn’t available." }, 404);
+    try {
+      return reply({ report: JSON.parse(row.report) as unknown });
+    } catch {
+      return reply({ error: "This saved report isn’t available." }, 404);
+    }
   }
   if (data.action === "delete") {
     await query("DELETE FROM codeaura_reports WHERE user_id = $1 AND report_id = $2", [userId, data.id]);
