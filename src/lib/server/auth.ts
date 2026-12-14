@@ -19,8 +19,8 @@ export function providers() {
 
 function secret() {
   if (process.env.BETTER_AUTH_SECRET) return process.env.BETTER_AUTH_SECRET;
-  if (process.env.DATABASE_URL || process.env.VERCEL) {
-    throw new Error("Set BETTER_AUTH_SECRET before running with a hosted database or on Vercel.");
+  if (process.env.DATABASE_URL || process.env.VERCEL || process.env.CF_PAGES) {
+    throw new Error("Set BETTER_AUTH_SECRET before running with a hosted database, on Vercel, or on Cloudflare.");
   }
   mkdirSync(dataDirectory(), { recursive: true, mode: 0o700 });
   const path = resolve(dataDirectory(), "auth-secret");

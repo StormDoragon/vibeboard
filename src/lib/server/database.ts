@@ -55,6 +55,33 @@ const tables = `
     uses INTEGER NOT NULL,
     PRIMARY KEY (user_id, service)
   );
+  CREATE TABLE IF NOT EXISTS codeaura_grants (
+    code_hash TEXT PRIMARY KEY,
+    challenge TEXT NOT NULL,
+    session_id TEXT NOT NULL REFERENCES "session"(id) ON DELETE CASCADE,
+    expires_at BIGINT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS codeaura_grants_expiry ON codeaura_grants(expires_at);
+  CREATE TABLE IF NOT EXISTS codeaura_sessions (
+    token_hash TEXT PRIMARY KEY,
+    session_id TEXT NOT NULL REFERENCES "session"(id) ON DELETE CASCADE,
+    expires_at BIGINT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS codeaura_sessions_expiry ON codeaura_sessions(expires_at);
+  CREATE TABLE IF NOT EXISTS codeaura_reports (
+    user_id TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+    report_id TEXT NOT NULL,
+    created_at BIGINT NOT NULL,
+    snapshot TEXT NOT NULL,
+    report TEXT NOT NULL,
+    PRIMARY KEY (user_id, report_id)
+  );
+  CREATE INDEX IF NOT EXISTS codeaura_history_sort ON codeaura_reports(user_id, created_at DESC);
+  CREATE TABLE IF NOT EXISTS codeaura_usage (
+    subject TEXT PRIMARY KEY,
+    period BIGINT NOT NULL,
+    amount BIGINT NOT NULL
+  );
 `;
 
 async function initialize(migrateAuth: () => Promise<void>) {

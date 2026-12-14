@@ -1,12 +1,17 @@
 import Stripe from "stripe";
 import { query } from "./database";
 
+export function stripeTestMode(key = process.env.STRIPE_SECRET_KEY ?? "") {
+  return key.startsWith("sk_test_") || key.startsWith("rk_test_");
+}
+
 export function billingConfigured() {
-  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET &&
+  return Boolean(stripeTestMode() && process.env.STRIPE_WEBHOOK_SECRET &&
     process.env.STRIPE_MONTHLY_PRICE_ID && process.env.STRIPE_YEARLY_PRICE_ID && process.env.BETTER_AUTH_URL);
 }
 
 export function stripeClient() {
+  if (!stripeTestMode()) throw new Error("Stripe test mode is required.");
   return new Stripe(process.env.STRIPE_SECRET_KEY!, { maxNetworkRetries: 2, timeout: 12_000 });
 }
 
@@ -18,11 +23,15 @@ export async function billingAccount(userId: string) {
     ) THEN 1 ELSE 0 END AS active
     FROM billing_customers c WHERE c.user_id = $1
   `, [userId]);
-  return { customerId: row?.customer_id ?? null, pro: Boolean(row?.active) };
+  return { customerId: row?.customer_id ?? null, pro: Number(row?.active) === 1 };
 }
 
-export async function openBilling(user: { id: string; email: string }, action: "portal" | "monthly" | "yearly") {
-  const stripe = stripeClient();
+export async function openBilling(
+  user: { id: string; email: string },
+  action: "portal" | "monthly" | "yearly",
+  stripe: Stripe = stripeClient(),
+) {
+  if (!stripeTestMode()) throw new Error("Stripe test mode is required.");
   const account = await billingAccount(user.id);
   const base = new URL(process.env.BETTER_AUTH_URL!);
   const settings = new URL("/?view=settings", base).href;

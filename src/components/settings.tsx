@@ -89,13 +89,15 @@ export function Settings({ preferences, account, setPreferences, saving, tell, p
     </section>
     <section className="panel settings-card">
       <div className="panel-title"><span className="feature-icon"><CreditCard size={19} /></span><h2>Plan</h2></div>
-      <div className="plan-detail"><strong>VibeBoard {account?.pro ? "Pro" : "Free"}</strong>
-        <span>{account?.pro ? "Your public profile is free of VibeBoard branding." : "Check-ins, soft tasks, focus sessions, and status sharing."}</span></div>
+      <div className="plan-detail"><strong>{account?.pro ? "Pro" : "Free"}</strong>
+        <span>{account?.pro
+          ? "Pro is on for this account. It unlocks Pro in your tools, and your public profile has no VibeBoard link."
+          : "Free includes check-ins, tasks, focus, and a status page. Pro is one subscription for every tool on this account."}</span></div>
       {paymentReturn && !account?.pro && <p role="status" className="hint">Your plan will update after Stripe confirms your subscription. Refresh in a moment.</p>}
       {account?.billing && <div className="settings-actions">
         {account.pro ? <button type="button" className="button secondary" disabled={billing} onClick={() => void openBilling("portal")}>Manage subscription <ArrowUpRight size={16} /></button> :
           <>
-            <p className="hint">Pro removes the VibeBoard link from your public profile.</p>
+            <p className="hint">Pro unlocks the paid features in your tools and removes the VibeBoard link from your public profile. Checkout uses Stripe test mode.</p>
             <label className="field"><span>Billing interval</span><select value={plan} onChange={(event) => setPlan(event.target.value as "monthly" | "yearly")}>
               <option value="monthly">Monthly</option><option value="yearly">Yearly</option>
             </select></label>
